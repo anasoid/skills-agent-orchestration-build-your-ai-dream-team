@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "name": "Atlas Client Portal",
+      "owner": "Mona Patel",
+      "status": "Active",
+      "recentActivity": "Reviewed the updated onboarding flow with the team.",
+      "priority": "High"
+    },
+    {
+      "name": "Northstar Analytics",
+      "owner": "Jordan Lee",
+      "status": "Active",
+      "recentActivity": "Published the first dashboard performance report.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Field Notes Mobile",
+      "owner": "Sam Rivera",
+      "status": "On hold",
+      "recentActivity": "Waiting on final feedback for the offline sync prototype.",
+      "priority": "Low"
+    },
+    {
+      "name": "Summit Design System",
+      "owner": "Avery Chen",
+      "status": "Complete",
+      "recentActivity": "Delivered the shared component library for handoff.",
+      "priority": "Medium"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A quick overview of project ownership, status, activity, and priority.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="page-header">
+      <div>
+        <p>Team overview</p>
+        <h1>Project Pulse</h1>
+        <p>A clear snapshot of what the team is working on.</p>
+      </div>
+    </header>
+
+    <main>
+      <section aria-labelledby="projects-heading">
+        <div>
+          <h2 id="projects-heading">Projects</h2>
+          <p>Ownership, latest activity, and priority at a glance.</p>
+        </div>
+        <div id="project-list" class="dashboard" aria-live="polite" aria-busy="true">
+          <p class="loading-state">Loading projects…</p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const projectList = document.getElementById("project-list");
+
+      function showState(className, message) {
+        const state = document.createElement("p");
+        state.className = className;
+        state.textContent = message;
+        projectList.replaceChildren(state);
+        projectList.setAttribute("aria-busy", "false");
+      }
+
+      function valueToClass(value) {
+        return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "unknown";
+      }
+
+      function makeProjectCard(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const heading = document.createElement("h3");
+        heading.className = "project-name";
+        heading.textContent = project.name;
+
+        const owner = document.createElement("p");
+        owner.className = "project-owner";
+        owner.textContent = `Owner: ${project.owner}`;
+
+        const activity = document.createElement("p");
+        activity.className = "project-activity";
+        activity.textContent = project.recentActivity;
+
+        const badges = document.createElement("div");
+        const status = document.createElement("span");
+        const statusClass = valueToClass(project.status);
+        status.className = `status-badge status-${statusClass}`;
+        status.dataset.status = statusClass;
+        status.textContent = project.status;
+
+        const priority = document.createElement("span");
+        const priorityClass = valueToClass(project.priority);
+        priority.className = `priority-badge priority-${priorityClass}`;
+        priority.dataset.priority = priorityClass;
+        priority.textContent = project.priority;
+
+        badges.append(status, priority);
+        card.append(heading, owner, activity, badges);
+        return card;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`Could not load projects (HTTP ${response.status}).`);
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("Project data must contain a projects array.");
+          }
+          if (!data.projects.every((project) =>
+            project &&
+            ["name", "owner", "status", "recentActivity", "priority"].every((field) =>
+              typeof project[field] === "string" && project[field].trim().length > 0
+            )
+          )) {
+            throw new Error("Each project must include non-empty name, owner, status, recentActivity, and priority text.");
+          }
+
+          if (data.projects.length === 0) {
+            showState("empty-state", "No projects to show yet.");
+            return;
+          }
+
+          projectList.replaceChildren(...data.projects.map(makeProjectCard));
+          projectList.setAttribute("aria-busy", "false");
+        } catch (error) {
+          showState("error-state", `Unable to display projects: ${error.message}`);
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>
